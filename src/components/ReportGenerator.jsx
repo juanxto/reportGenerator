@@ -272,7 +272,7 @@ const ReportGenerator = () => {
           <h1 className="text-4xl font-bold text-slate-800 mb-2 flex items-center justify-center gap-3">
             <BarChart3 className="text-indigo-600" />
             Gerador de Relatórios
-          </h1>
+          </h1> 
           <p className="text-slate-600 text-lg">Transforme seus dados em insights visuais poderosos</p>
         </div>
 
@@ -439,7 +439,7 @@ const ReportGenerator = () => {
                   placeholder="Nome do relatório"
                   value={reportName}
                   onChange={(e) => setReportName(e.target.value)}
-                  className="px-4 py-3 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white min-w-[200px]"
+                  className="px-4 py-3 border border-slate-300 rounded-xl text-sm text-black font-medium focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white min-w-[200px]"
                   disabled={loading}
                 />
                 <button
