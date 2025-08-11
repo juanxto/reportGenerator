@@ -285,27 +285,6 @@ const ReportGenerator = () => {
             </LineChart>
           </ResponsiveContainer>
         );
-      case 'pie':
-        return (
-          <ResponsiveContainer width="100%" height={300}>
-            <RechartsPieChart>
-              <Tooltip 
-                contentStyle={{ 
-                  backgroundColor: '#1f2937', 
-                  border: 'none', 
-                  borderRadius: '8px',
-                  color: '#ffffff'
-                }} 
-              />
-              <Legend />
-              <RechartsPieChart dataKey="value" data={chartData} cx="50%" cy="50%" outerRadius={80} fill="#6366f1">
-                {chartData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                ))}
-              </RechartsPieChart>
-            </RechartsPieChart>
-          </ResponsiveContainer>
-        );
       default: // bar
         return (
           <ResponsiveContainer width="100%" height={300}>
@@ -461,11 +440,10 @@ const ReportGenerator = () => {
 
                 <div>
                   <label className="block text-sm font-semibold mb-2 text-slate-700">Tipo de Gráfico</label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 gap-2">
                     {[
                       { type: 'bar', icon: BarChart3, label: 'Barras', color: 'indigo' },
                       { type: 'line', icon: TrendingUp, label: 'Linha', color: 'emerald' },
-                      { type: 'pie', icon: PieChart, label: 'Pizza', color: 'amber' }
                     ].map(({ type, icon: Icon, label, color }) => (
                       <button
                         key={type}
