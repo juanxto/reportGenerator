@@ -1,6 +1,6 @@
 "use client"
 import React, { useState, useEffect } from 'react';
-import { Upload, FileText, BarChart3, PieChart, TrendingUp, Download, Eye, Plus, Loader2, Trash2 } from 'lucide-react';
+import { Upload, FileText, BarChart3, PieChart, TrendingUp, Download, Eye, Plus, Loader2, Trash2, AlertCircle, Moon, Sun } from 'lucide-react';
 import { LineChart, Line, BarChart, Bar, PieChart as RechartsPieChart, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 const API_BASE_URL = 'http://localhost:8000';
@@ -16,6 +16,23 @@ const ReportGenerator = () => {
   const [chartData, setChartData] = useState([]);
   const [statistics, setStatistics] = useState(null);
   const [chartImage, setChartImage] = useState('');
+  const [error, setError] = useState('');
+
+  // 🌙 Tema Escuro
+  const [darkMode, setDarkMode] = useState(false);
+
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  }, [darkMode]);
+
+  useEffect(() => {
+    loadSavedReports();
+  }, []);
+
 
   // Load saved reports on component mount
   useEffect(() => {
@@ -25,6 +42,18 @@ const ReportGenerator = () => {
   // Update chart when selection changes
   useEffect(() => {
     if (selectedColumns.x && selectedColumns.y && data.length > 0) {
+      // Reset error when starting new chart generation
+      setError('');
+      
+      // Check for same column selection
+      if (selectedColumns.x === selectedColumns.y) {
+        setError('⚠️ Não é possível usar a mesma coluna para X e Y. Por favor, selecione colunas diferentes.');
+        setChartData([]);
+        setStatistics(null);
+        setChartImage('');
+        return;
+      }
+      
       generateChart();
     }
   }, [selectedColumns, chartType, data]);
@@ -47,6 +76,7 @@ const ReportGenerator = () => {
     }
 
     setLoading(true);
+    setError('');
     try {
       const formData = new FormData();
       formData.append('file', file);
@@ -67,21 +97,43 @@ const ReportGenerator = () => {
         setChartData([]);
         setStatistics(null);
         setChartImage('');
+        setError('');
       } else {
-        alert(`Error: ${result.message}`);
+        setError(`Erro no upload: ${result.message}`);
       }
     } catch (error) {
       console.error('Upload error:', error);
-      alert('Error uploading file');
+      setError('Erro ao fazer upload do arquivo');
     } finally {
       setLoading(false);
     }
   };
 
+  const handleColumnChange = (axis, value) => {
+    const newColumns = { ...selectedColumns, [axis]: value };
+    
+    // Check if user is trying to select the same column for both axes
+    if (newColumns.x && newColumns.y && newColumns.x === newColumns.y) {
+      setError('⚠️ Não é possível usar a mesma coluna para X e Y. Por favor, selecione colunas diferentes.');
+      // Don't update the state that would cause the crash
+      return;
+    }
+    
+    setError(''); // Clear error if columns are different
+    setSelectedColumns(newColumns);
+  };
+
   const generateChart = async () => {
     if (!selectedColumns.x || !selectedColumns.y || !data.length) return;
+    
+    // Additional safety check
+    if (selectedColumns.x === selectedColumns.y) {
+      setError('⚠️ Não é possível usar a mesma coluna para X e Y. Por favor, selecione colunas diferentes.');
+      return;
+    }
 
     setLoading(true);
+    setError('');
     try {
       const response = await fetch(`${API_BASE_URL}/generate-chart`, {
         method: 'POST',
@@ -93,17 +145,24 @@ const ReportGenerator = () => {
           x_column: selectedColumns.x,
           y_column: selectedColumns.y,
           chart_type: chartType,
-          title: reportName || `${selectedColumns.y} by ${selectedColumns.x}`
+          title: reportName || `${selectedColumns.y} por ${selectedColumns.x}`
         }),
       });
 
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
       const result = await response.json();
-      setChartData(result.chart_data);
-      setStatistics(result.statistics);
-      setChartImage(result.chart_image);
+      setChartData(result.chart_data || []);
+      setStatistics(result.statistics || null);
+      setChartImage(result.chart_image || '');
     } catch (error) {
       console.error('Chart generation error:', error);
-      alert('Error generating chart');
+      setError('Erro ao gerar gráfico. Verifique se os dados estão corretos.');
+      setChartData([]);
+      setStatistics(null);
+      setChartImage('');
     } finally {
       setLoading(false);
     }
@@ -111,11 +170,17 @@ const ReportGenerator = () => {
 
   const saveReport = async () => {
     if (!reportName.trim() || !chartData.length) {
-      alert('Please enter a report name and generate a chart first');
+      setError('Por favor, insira um nome para o relatório e gere um gráfico primeiro');
+      return;
+    }
+    
+    if (selectedColumns.x === selectedColumns.y) {
+      setError('Não é possível salvar relatório com colunas X e Y iguais');
       return;
     }
     
     setLoading(true);
+    setError('');
     try {
       const response = await fetch(`${API_BASE_URL}/save-report`, {
         method: 'POST',
@@ -137,15 +202,15 @@ const ReportGenerator = () => {
       const result = await response.json();
       
       if (response.ok) {
-        alert('Report saved successfully!');
+        alert('Relatório salvo com sucesso!');
         setReportName('');
         loadSavedReports();
       } else {
-        alert(`Error saving report: ${result.detail}`);
+        setError(`Erro ao salvar relatório: ${result.detail}`);
       }
     } catch (error) {
       console.error('Save error:', error);
-      alert('Error saving report');
+      setError('Erro ao salvar relatório');
     } finally {
       setLoading(false);
     }
@@ -166,16 +231,16 @@ const ReportGenerator = () => {
         window.URL.revokeObjectURL(url);
         document.body.removeChild(a);
       } else {
-        alert('Error downloading report');
+        setError('Erro ao fazer download do relatório');
       }
     } catch (error) {
       console.error('Download error:', error);
-      alert('Error downloading report');
+      setError('Erro ao fazer download do relatório');
     }
   };
 
   const deleteReport = async (reportId) => {
-    if (!confirm('Are you sure you want to delete this report?')) return;
+    if (!confirm('Tem certeza que deseja deletar este relatório?')) return;
 
     try {
       const response = await fetch(`${API_BASE_URL}/reports/${reportId}`, {
@@ -183,14 +248,14 @@ const ReportGenerator = () => {
       });
 
       if (response.ok) {
-        alert('Report deleted successfully');
+        alert('Relatório deletado com sucesso');
         loadSavedReports();
       } else {
-        alert('Error deleting report');
+        setError('Erro ao deletar relatório');
       }
     } catch (error) {
       console.error('Delete error:', error);
-      alert('Error deleting report');
+      setError('Erro ao deletar relatório');
     }
   };
 
@@ -265,16 +330,51 @@ const ReportGenerator = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 p-4">
+    <div className={`min-h-screen p-4 transition-colors duration-500 
+      ${darkMode 
+        ? 'bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white' 
+        : 'bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 text-black'
+      }`}
+    >
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-slate-800 mb-2 flex items-center justify-center gap-3">
-            <BarChart3 className="text-indigo-600" />
-            Gerador de Relatórios
-          </h1> 
-          <p className="text-slate-600 text-lg">Transforme seus dados em insights visuais poderosos</p>
+        
+        {/* Header + Botão Modo Escuro */}
+        <div className="flex items-center justify-between mb-8">
+          <div className="text-center flex-1">
+            <h1 className="text-4xl font-bold mb-2 flex items-center justify-center gap-3">
+              <BarChart3 className="text-indigo-500" />
+              Report Manager
+            </h1>
+            <p className="text-lg opacity-80">Transforme seus dados em insights visuais poderosos</p>
+          </div>
+          <button
+            onClick={() => setDarkMode(!darkMode)}
+            className={`p-3 rounded-full shadow-lg transition-all duration-300
+              ${darkMode 
+                ? 'bg-yellow-400 hover:bg-yellow-300 text-black' 
+                : 'bg-gray-900 hover:bg-gray-700 text-white'
+              }`}
+            title="Alternar modo"
+          >
+            {darkMode ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
         </div>
+
+        {/* Error Alert */}
+        {error && (
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3">
+            <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
+            <div>
+              <p className="text-red-800 font-medium">{error}</p>
+            </div>
+            <button
+              onClick={() => setError('')}
+              className="ml-auto text-red-600 hover:text-red-800"
+            >
+              ✕
+            </button>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Upload Section */}
@@ -329,8 +429,10 @@ const ReportGenerator = () => {
                   <label className="block text-sm font-semibold mb-2 text-slate-700">Eixo X (Categorias)</label>
                   <select 
                     value={selectedColumns.x}
-                    onChange={(e) => setSelectedColumns({...selectedColumns, x: e.target.value})}
-                    className="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white text-slate-800 font-medium transition-all duration-200"
+                    onChange={(e) => handleColumnChange('x', e.target.value)}
+                    className={`w-full p-3 border rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white text-slate-800 font-medium transition-all duration-200 ${
+                      selectedColumns.x === selectedColumns.y && selectedColumns.x ? 'border-red-300' : 'border-slate-300'
+                    }`}
                     disabled={loading}
                   >
                     <option value="">Selecione uma coluna</option>
@@ -344,8 +446,10 @@ const ReportGenerator = () => {
                   <label className="block text-sm font-semibold mb-2 text-slate-700">Eixo Y (Valores)</label>
                   <select
                     value={selectedColumns.y}
-                    onChange={(e) => setSelectedColumns({...selectedColumns, y: e.target.value})}
-                    className="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white text-slate-800 font-medium transition-all duration-200"
+                    onChange={(e) => handleColumnChange('y', e.target.value)}
+                    className={`w-full p-3 border rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white text-slate-800 font-medium transition-all duration-200 ${
+                      selectedColumns.x === selectedColumns.y && selectedColumns.y ? 'border-red-300' : 'border-slate-300'
+                    }`}
                     disabled={loading}
                   >
                     <option value="">Selecione uma coluna</option>
@@ -429,7 +533,7 @@ const ReportGenerator = () => {
         </div>
 
         {/* Chart Display */}
-        {chartData.length > 0 && (
+        {chartData.length > 0 && !error && (
           <div className="mt-8 bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/50 p-6 hover:shadow-2xl transition-all duration-300">
             <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-6 gap-4">
               <h2 className="text-2xl font-bold text-slate-800">Visualização do Relatório</h2>
@@ -444,7 +548,7 @@ const ReportGenerator = () => {
                 />
                 <button
                   onClick={saveReport}
-                  disabled={!reportName.trim() || loading}
+                  disabled={!reportName.trim() || loading || selectedColumns.x === selectedColumns.y}
                   className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
                 >
                   {loading ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
