@@ -1,3 +1,4 @@
+"use client"
 import React, { useState, useEffect } from 'react';
 import { Upload, FileText, BarChart3, PieChart, TrendingUp, Download, Eye, Plus, Loader2, Trash2 } from 'lucide-react';
 import { LineChart, Line, BarChart, Bar, PieChart as RechartsPieChart, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
@@ -193,7 +194,7 @@ const ReportGenerator = () => {
     }
   };
 
-  const COLORS = ['#8884d8', '#82ca9d', '#ffc658', '#ff7300', '#00ff00', '#ff00ff'];
+  const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
 
   const renderChart = () => {
     if (!chartData.length) return null;
@@ -203,12 +204,19 @@ const ReportGenerator = () => {
         return (
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis />
-              <Tooltip />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+              <XAxis dataKey="name" tick={{ fill: '#374151' }} />
+              <YAxis tick={{ fill: '#374151' }} />
+              <Tooltip 
+                contentStyle={{ 
+                  backgroundColor: '#1f2937', 
+                  border: 'none', 
+                  borderRadius: '8px',
+                  color: '#ffffff'
+                }} 
+              />
               <Legend />
-              <Line type="monotone" dataKey="value" stroke="#8884d8" strokeWidth={2} />
+              <Line type="monotone" dataKey="value" stroke="#6366f1" strokeWidth={3} dot={{ fill: '#6366f1', strokeWidth: 2 }} />
             </LineChart>
           </ResponsiveContainer>
         );
@@ -216,9 +224,16 @@ const ReportGenerator = () => {
         return (
           <ResponsiveContainer width="100%" height={300}>
             <RechartsPieChart>
-              <Tooltip />
+              <Tooltip 
+                contentStyle={{ 
+                  backgroundColor: '#1f2937', 
+                  border: 'none', 
+                  borderRadius: '8px',
+                  color: '#ffffff'
+                }} 
+              />
               <Legend />
-              <RechartsPieChart dataKey="value" data={chartData} cx="50%" cy="50%" outerRadius={80} fill="#8884d8">
+              <RechartsPieChart dataKey="value" data={chartData} cx="50%" cy="50%" outerRadius={80} fill="#6366f1">
                 {chartData.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
@@ -230,12 +245,19 @@ const ReportGenerator = () => {
         return (
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis />
-              <Tooltip />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+              <XAxis dataKey="name" tick={{ fill: '#374151' }} />
+              <YAxis tick={{ fill: '#374151' }} />
+              <Tooltip 
+                contentStyle={{ 
+                  backgroundColor: '#1f2937', 
+                  border: 'none', 
+                  borderRadius: '8px',
+                  color: '#ffffff'
+                }} 
+              />
               <Legend />
-              <Bar dataKey="value" fill="#8884d8" />
+              <Bar dataKey="value" fill="#6366f1" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         );
@@ -243,26 +265,26 @@ const ReportGenerator = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 p-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 mb-2 flex items-center justify-center gap-3">
-            <BarChart3 className="text-blue-600" />
+          <h1 className="text-4xl font-bold text-slate-800 mb-2 flex items-center justify-center gap-3">
+            <BarChart3 className="text-indigo-600" />
             Gerador de Relatórios
           </h1>
-          <p className="text-gray-600">Transforme seus dados em insights visuais poderosos</p>
+          <p className="text-slate-600 text-lg">Transforme seus dados em insights visuais poderosos</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Upload Section */}
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-              <Upload className="text-blue-600" />
+          <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/50 p-6 hover:shadow-2xl transition-all duration-300">
+            <h2 className="text-xl font-semibold mb-4 flex items-center gap-2 text-slate-800">
+              <Upload className="text-indigo-600" />
               Upload de Dados
             </h2>
             
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-400 transition-colors">
+            <div className="border-2 border-dashed border-indigo-200 rounded-xl p-6 text-center hover:border-indigo-400 hover:bg-indigo-50/50 transition-all duration-300">
               <input
                 type="file"
                 accept=".csv"
@@ -272,22 +294,22 @@ const ReportGenerator = () => {
                 disabled={loading}
               />
               <label htmlFor="file-upload" className="cursor-pointer">
-                <FileText className="mx-auto h-12 w-12 text-gray-400 mb-2" />
-                <p className="text-gray-600">Clique para enviar um arquivo CSV</p>
-                <p className="text-sm text-gray-400">Máximo 10MB</p>
+                <FileText className="mx-auto h-12 w-12 text-indigo-400 mb-2" />
+                <p className="text-slate-700 font-medium">Clique para enviar um arquivo CSV</p>
+                <p className="text-sm text-slate-500">Máximo 10MB</p>
               </label>
             </div>
 
             {loading && (
-              <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
-                <p className="text-blue-700 text-sm">Processando arquivo...</p>
+              <div className="mt-4 p-4 bg-indigo-50 border border-indigo-200 rounded-xl flex items-center gap-3">
+                <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
+                <p className="text-indigo-700 font-medium">Processando arquivo...</p>
               </div>
             )}
 
             {data.length > 0 && !loading && (
-              <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-                <p className="text-green-700 text-sm">
+              <div className="mt-4 p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
+                <p className="text-emerald-700 font-medium">
                   ✅ Arquivo carregado: {data.length} registros
                 </p>
               </div>
@@ -295,20 +317,20 @@ const ReportGenerator = () => {
           </div>
 
           {/* Chart Configuration */}
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-              <TrendingUp className="text-green-600" />
+          <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/50 p-6 hover:shadow-2xl transition-all duration-300">
+            <h2 className="text-xl font-semibold mb-4 flex items-center gap-2 text-slate-800">
+              <TrendingUp className="text-emerald-600" />
               Configuração
             </h2>
             
             {columns.length > 0 && (
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium mb-2">Eixo X (Categorias)</label>
+                  <label className="block text-sm font-semibold mb-2 text-slate-700">Eixo X (Categorias)</label>
                   <select 
                     value={selectedColumns.x}
                     onChange={(e) => setSelectedColumns({...selectedColumns, x: e.target.value})}
-                    className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white text-slate-800 font-medium transition-all duration-200"
                     disabled={loading}
                   >
                     <option value="">Selecione uma coluna</option>
@@ -319,11 +341,11 @@ const ReportGenerator = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2">Eixo Y (Valores)</label>
+                  <label className="block text-sm font-semibold mb-2 text-slate-700">Eixo Y (Valores)</label>
                   <select
                     value={selectedColumns.y}
                     onChange={(e) => setSelectedColumns({...selectedColumns, y: e.target.value})}
-                    className="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white text-slate-800 font-medium transition-all duration-200"
                     disabled={loading}
                   >
                     <option value="">Selecione uma coluna</option>
@@ -334,24 +356,24 @@ const ReportGenerator = () => {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-2">Tipo de Gráfico</label>
+                  <label className="block text-sm font-semibold mb-2 text-slate-700">Tipo de Gráfico</label>
                   <div className="grid grid-cols-3 gap-2">
                     {[
-                      { type: 'bar', icon: BarChart3, label: 'Barras' },
-                      { type: 'line', icon: TrendingUp, label: 'Linha' },
-                      { type: 'pie', icon: PieChart, label: 'Pizza' }
-                    ].map(({ type, icon: Icon, label }) => (
+                      { type: 'bar', icon: BarChart3, label: 'Barras', color: 'indigo' },
+                      { type: 'line', icon: TrendingUp, label: 'Linha', color: 'emerald' },
+                      { type: 'pie', icon: PieChart, label: 'Pizza', color: 'amber' }
+                    ].map(({ type, icon: Icon, label, color }) => (
                       <button
                         key={type}
                         onClick={() => setChartType(type)}
                         disabled={loading}
-                        className={`p-2 border rounded-lg flex flex-col items-center gap-1 text-xs transition-colors disabled:opacity-50 ${
+                        className={`p-3 border-2 rounded-xl flex flex-col items-center gap-2 text-xs font-semibold transition-all duration-300 disabled:opacity-50 ${
                           chartType === type 
-                            ? 'border-blue-500 bg-blue-50 text-blue-700' 
-                            : 'border-gray-300 hover:border-gray-400'
+                            ? `border-${color}-500 bg-${color}-50 text-${color}-700 shadow-lg transform scale-105` 
+                            : 'border-slate-200 hover:border-slate-300 text-slate-600 hover:bg-slate-50'
                         }`}
                       >
-                        <Icon size={16} />
+                        <Icon size={18} />
                         {label}
                       </button>
                     ))}
@@ -362,35 +384,39 @@ const ReportGenerator = () => {
           </div>
 
           {/* Saved Reports */}
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
+          <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/50 p-6 hover:shadow-2xl transition-all duration-300">
+            <h2 className="text-xl font-semibold mb-4 flex items-center gap-2 text-slate-800">
               <FileText className="text-purple-600" />
               Relatórios Salvos
             </h2>
             
             {savedReports.length === 0 ? (
-              <p className="text-gray-500 text-center py-4">Nenhum relatório salvo ainda</p>
+              <div className="text-center py-8">
+                <FileText className="mx-auto h-12 w-12 text-slate-300 mb-3" />
+                <p className="text-slate-500 font-medium">Nenhum relatório salvo ainda</p>
+              </div>
             ) : (
-              <div className="space-y-2 max-h-64 overflow-y-auto">
+              <div className="space-y-3 max-h-64 overflow-y-auto custom-scrollbar">
                 {savedReports.map(report => (
-                  <div key={report.id} className="p-3 border border-gray-200 rounded-lg">
-                    <h4 className="font-medium text-sm">{report.name}</h4>
-                    <p className="text-xs text-gray-500">{new Date(report.created_at).toLocaleDateString()}</p>
-                    <p className="text-xs text-gray-400 mt-1">
-                      {report.chart_type} - {report.x_column} vs {report.y_column}
+                  <div key={report.id} className="p-4 border border-slate-200 rounded-xl bg-gradient-to-r from-white to-slate-50 hover:shadow-md transition-all duration-200">
+                    <h4 className="font-semibold text-slate-800">{report.name}</h4>
+                    <p className="text-sm text-slate-500 mt-1">{new Date(report.created_at).toLocaleDateString('pt-BR')}</p>
+                    <p className="text-xs text-slate-400 mt-1 bg-slate-100 rounded-md px-2 py-1 inline-block">
+                      {report.chart_type} • {report.x_column} vs {report.y_column}
                     </p>
-                    <div className="flex gap-1 mt-2">
+                    <div className="flex gap-2 mt-3">
                       <button 
                         onClick={() => downloadReport(report.id, report.name)}
-                        className="p-1 text-green-600 hover:bg-green-50 rounded"
+                        className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors duration-200 flex-1 flex items-center justify-center gap-1"
                         title="Download PDF"
                       >
                         <Download size={14} />
+                        <span className="text-xs font-medium">PDF</span>
                       </button>
                       <button 
                         onClick={() => deleteReport(report.id)}
-                        className="p-1 text-red-600 hover:bg-red-50 rounded"
-                        title="Delete Report"
+                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors duration-200"
+                        title="Deletar Relatório"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -404,22 +430,22 @@ const ReportGenerator = () => {
 
         {/* Chart Display */}
         {chartData.length > 0 && (
-          <div className="mt-6 bg-white rounded-xl shadow-lg p-6">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-semibold">Visualização do Relatório</h2>
-              <div className="flex gap-2">
+          <div className="mt-8 bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/50 p-6 hover:shadow-2xl transition-all duration-300">
+            <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-6 gap-4">
+              <h2 className="text-2xl font-bold text-slate-800">Visualização do Relatório</h2>
+              <div className="flex gap-3">
                 <input
                   type="text"
                   placeholder="Nome do relatório"
                   value={reportName}
                   onChange={(e) => setReportName(e.target.value)}
-                  className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                  className="px-4 py-3 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white min-w-[200px]"
                   disabled={loading}
                 />
                 <button
                   onClick={saveReport}
                   disabled={!reportName.trim() || loading}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm"
+                  className="px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
                 >
                   {loading ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
                   {loading ? 'Salvando...' : 'Salvar'}
@@ -427,31 +453,31 @@ const ReportGenerator = () => {
               </div>
             </div>
             
-            <div className="border border-gray-200 rounded-lg p-4">
+            <div className="border border-slate-200 rounded-2xl p-6 bg-white shadow-inner">
               {renderChart()}
             </div>
             
             {/* Chart Summary */}
-            <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-              <div className="p-3 bg-blue-50 rounded-lg">
-                <p className="text-sm text-gray-600">Total de Pontos</p>
-                <p className="text-lg font-semibold text-blue-600">{statistics?.total_points || 0}</p>
+            <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+              <div className="p-4 bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-xl border border-indigo-200 hover:shadow-md transition-all duration-300">
+                <p className="text-sm font-medium text-slate-600 mb-1">Total de Pontos</p>
+                <p className="text-2xl font-bold text-indigo-600">{statistics?.total_points || 0}</p>
               </div>
-              <div className="p-3 bg-green-50 rounded-lg">
-                <p className="text-sm text-gray-600">Valor Máximo</p>
-                <p className="text-lg font-semibold text-green-600">
-                  {statistics?.max_value?.toLocaleString() || 0}
+              <div className="p-4 bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-xl border border-emerald-200 hover:shadow-md transition-all duration-300">
+                <p className="text-sm font-medium text-slate-600 mb-1">Valor Máximo</p>
+                <p className="text-2xl font-bold text-emerald-600">
+                  {statistics?.max_value?.toLocaleString('pt-BR') || 0}
                 </p>
               </div>
-              <div className="p-3 bg-yellow-50 rounded-lg">
-                <p className="text-sm text-gray-600">Valor Mínimo</p>
-                <p className="text-lg font-semibold text-yellow-600">
-                  {statistics?.min_value?.toLocaleString() || 0}
+              <div className="p-4 bg-gradient-to-br from-amber-50 to-amber-100 rounded-xl border border-amber-200 hover:shadow-md transition-all duration-300">
+                <p className="text-sm font-medium text-slate-600 mb-1">Valor Mínimo</p>
+                <p className="text-2xl font-bold text-amber-600">
+                  {statistics?.min_value?.toLocaleString('pt-BR') || 0}
                 </p>
               </div>
-              <div className="p-3 bg-purple-50 rounded-lg">
-                <p className="text-sm text-gray-600">Média</p>
-                <p className="text-lg font-semibold text-purple-600">
+              <div className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl border border-purple-200 hover:shadow-md transition-all duration-300">
+                <p className="text-sm font-medium text-slate-600 mb-1">Média</p>
+                <p className="text-2xl font-bold text-purple-600">
                   {statistics?.avg_value?.toFixed(1) || 0}
                 </p>
               </div>
@@ -459,13 +485,13 @@ const ReportGenerator = () => {
 
             {/* Python Generated Chart Preview */}
             {chartImage && (
-              <div className="mt-6 border-t pt-4">
-                <h3 className="text-lg font-semibold mb-3">Preview do PDF (gerado pelo Python)</h3>
-                <div className="border border-gray-200 rounded-lg p-4 bg-gray-50">
+              <div className="mt-8 border-t border-slate-200 pt-6">
+                <h3 className="text-xl font-bold mb-4 text-slate-800">Preview do PDF (gerado pelo Python)</h3>
+                <div className="border border-slate-200 rounded-2xl p-6 bg-gradient-to-br from-slate-50 to-white">
                   <img 
                     src={`data:image/png;base64,${chartImage}`} 
                     alt="Generated Chart"
-                    className="max-w-full h-auto mx-auto"
+                    className="max-w-full h-auto mx-auto rounded-lg shadow-lg"
                   />
                 </div>
               </div>
@@ -475,35 +501,52 @@ const ReportGenerator = () => {
 
         {/* Getting Started */}
         {data.length === 0 && (
-          <div className="mt-6 bg-white rounded-xl shadow-lg p-6 text-center">
-            <h3 className="text-lg font-semibold mb-2">Como começar</h3>
-            <p className="text-gray-600 mb-4">Siga estes passos para criar seu primeiro relatório:</p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
-              <div className="p-4 border border-gray-200 rounded-lg">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm">1</span>
-                  <h4 className="font-medium">Upload do CSV</h4>
+          <div className="mt-8 bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/50 p-8 text-center hover:shadow-2xl transition-all duration-300">
+            <h3 className="text-2xl font-bold mb-4 text-slate-800">Como começar</h3>
+            <p className="text-slate-600 mb-8 text-lg">Siga estes passos para criar seu primeiro relatório:</p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+              <div className="p-6 border border-slate-200 rounded-2xl bg-gradient-to-br from-indigo-50 to-white hover:shadow-lg transition-all duration-300">
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="w-8 h-8 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-full flex items-center justify-center text-sm font-bold">1</span>
+                  <h4 className="font-bold text-slate-800">Upload do CSV</h4>
                 </div>
-                <p className="text-sm text-gray-600">Faça upload de um arquivo CSV com seus dados</p>
+                <p className="text-slate-600">Faça upload de um arquivo CSV com seus dados</p>
               </div>
-              <div className="p-4 border border-gray-200 rounded-lg">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="w-6 h-6 bg-green-600 text-white rounded-full flex items-center justify-center text-sm">2</span>
-                  <h4 className="font-medium">Configure</h4>
+              <div className="p-6 border border-slate-200 rounded-2xl bg-gradient-to-br from-emerald-50 to-white hover:shadow-lg transition-all duration-300">
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="w-8 h-8 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-full flex items-center justify-center text-sm font-bold">2</span>
+                  <h4 className="font-bold text-slate-800">Configure</h4>
                 </div>
-                <p className="text-sm text-gray-600">Selecione as colunas e tipo de gráfico desejado</p>
+                <p className="text-slate-600">Selecione as colunas e tipo de gráfico desejado</p>
               </div>
-              <div className="p-4 border border-gray-200 rounded-lg">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="w-6 h-6 bg-purple-600 text-white rounded-full flex items-center justify-center text-sm">3</span>
-                  <h4 className="font-medium">Visualize</h4>
+              <div className="p-6 border border-slate-200 rounded-2xl bg-gradient-to-br from-purple-50 to-white hover:shadow-lg transition-all duration-300">
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="w-8 h-8 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-full flex items-center justify-center text-sm font-bold">3</span>
+                  <h4 className="font-bold text-slate-800">Visualize</h4>
                 </div>
-                <p className="text-sm text-gray-600">Veja seu relatório e salve para usar depois</p>
+                <p className="text-slate-600">Veja seu relatório e salve para usar depois</p>
               </div>
             </div>
           </div>
         )}
       </div>
+      
+      <style jsx>{`
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: #f1f5f9;
+          border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: #cbd5e1;
+          border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: #94a3b8;
+        }
+      `}</style>
     </div>
   );
 };
